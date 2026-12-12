@@ -40,9 +40,10 @@ h1 span{color:var(--blue);font-family:Arial,sans-serif;letter-spacing:-.045em}
 section{margin:52px 0;scroll-margin-top:22px}
 h2{font-size:28px;letter-spacing:-.6px;line-height:1.4}
 h3{font-size:20px;line-height:1.5;margin:0 0 9px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 26px}
-.tabs button{border:1px solid #cdd3e1;background:white;text-align:left;padding:18px 20px;border-radius:12px;display:flex;gap:16px;align-items:center;font-weight:800;font-size:18px;line-height:1.4}
-.tabs button:hover{border-color:var(--blue)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0 26px}
+.tabs :is(button,a){border:1px solid #cdd3e1;background:white;text-align:left;padding:18px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;font-weight:800;font-size:18px;line-height:1.4}
+.tabs :is(button,a):hover{border-color:var(--blue)}
+@media(max-width:1100px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tabs button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 4px 0 #172f8c}
 .tabs b{font:700 15px var(--mono);background:#edf1ff;color:var(--blue);padding:9px;border-radius:7px}
 .tabs [aria-pressed=true] b{background:white}
@@ -79,7 +80,7 @@ select{padding:6px 10px;border:1px solid #bdc6dd;border-radius:7px;background:wh
 footer{padding:26px 0;border-top:1px solid var(--line);font-size:14px}
 @media(max-width:850px){
 .study{grid-template-columns:1fr;gap:16px}
-.tabs button{display:block;padding:14px;font-size:16px}
+.tabs :is(button,a){display:block;padding:14px;font-size:16px}
 .tabs b{display:inline-block;padding:4px 7px;margin-bottom:8px}
 .tabs small{font-size:11px}
 .hero .wrap{grid-template-columns:1.25fr 1fr;gap:12px}
@@ -96,7 +97,7 @@ h1{font-size:42px}
 section{margin:32px 0}
 h2{font-size:23px}
 .tabs{gap:6px;margin:16px 0 21px}
-.tabs button{font-size:14px;padding:10px 5px;text-align:center}
+.tabs :is(button,a){font-size:14px;padding:10px 5px;text-align:center}
 .tabs small{display:none}
 .tabs b{display:block;width:fit-content;margin:0 auto 6px;font-size:12px}
 .codebox pre{font-size:13px;padding:14px 10px}
@@ -140,10 +141,11 @@ nav{flex-wrap:wrap;gap:16px}
 </div></div>
 <main class="wrap">
 <section id="lessons"><h2>實作筆記</h2>
-<div class="tabs" aria-label="選擇程式版本">
+<div class="tabs" role="group" aria-label="實作筆記目錄">
 <button data-index="0" aria-pressed="true"><b>V1.0</b><span>訂單明細查詢<small>INNER JOIN · ALV</small></span></button>
 <button data-index="1" aria-pressed="false"><b>V2.0</b><span>中文報表設計<small>SELECTION-SCREEN</small></span></button>
 <button data-index="2" aria-pressed="false"><b>V3.0</b><span>主檔資料串接<small>LEFT OUTER JOIN</small></span></button>
+<a href="#excel"><b>第4節</b><span>Excel 匯入<small>ALV GRID · XLSX</small></span></a>
 </div>
 <div class="study"><div id="notes" class="notes" aria-live="polite"></div>
 <div class="codebox"><div class="row"><span id="caption"></span><button data-copy="excerpt">複製片段</button></div><pre id="excerpt" tabindex="0"></pre></div></div>
@@ -166,7 +168,7 @@ nav{flex-wrap:wrap;gap:16px}
 <div class="codebox"><div class="row"><span id="filename"></span><div class="actions"><button data-copy="full">複製全部</button><a id="download" download>下載 .abap</a></div></div><pre id="full" tabindex="0"></pre></div>
 </section>
 <section id="excel">
-<div class="kicker">CL_GUI_ALV_GRID · V2</div>
+<div class="row"><div class="kicker">第4節 · CL_GUI_ALV_GRID · V2</div><a href="#lessons">回到實作目錄 ↑</a></div>
 <h2>在 ALV 工具列加入「匯入」按鈕</h2>
 <p class="intro">執行 ZSD_ALV_EXCEL508 後，先看清單上的三筆訂單，再用「匯入」選取 Excel。程式會先檢查整張工作表，全部通過才取代畫面資料。這個練習只更新內表，SAP 銷售訂單不會變動。</p>
 <div class="actions"><a href="ALV_Orders.xlsx" download>下載 Excel 範本 ↓</a><a href="ZSD_ALV_EXCEL508.abap" download>下載 V2 原始碼 ↓</a></div>

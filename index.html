@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>莊玉成SAP ABAP學習筆記</title>
+<meta name="description" content="莊玉成的 SAP ABAP 實作筆記，從銷售訂單查詢、繁體中文 ALV 到客戶與物料主檔串接。">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172445;--blue:#214bd5;--paper:#faf9f4;--line:#d9dce3;--mono:Consolas,monospace;--lime:#d7f997}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 "Microsoft JhengHei","PingFang TC",sans-serif}
+a,button{color:inherit;text-decoration:none}
+button,select{font:inherit;cursor:pointer;background:none;border:0}
+button:hover,a:hover{color:var(--blue)}
+:focus-visible{outline:3px solid #fc892a;outline-offset:3px}
+.wrap{width:min(1120px,90%);margin:auto}
+header{border-bottom:1px solid var(--line);background:white}
+header .wrap,nav,.row,.brand,.actions{display:flex;align-items:center;gap:22px}
+header .wrap,.row{justify-content:space-between}
+header .wrap{min-height:74px}
+.brand{gap:12px;font-weight:800;font-size:18px}
+.brand b{font:700 19px var(--mono);background:var(--blue);color:white;padding:8px;border-radius:8px}
+nav{font-size:15px;font-weight:700;gap:32px}
+.hero{background-color:#f0f3ff;background-image:linear-gradient(#2946a50c 1px,transparent 1px),linear-gradient(90deg,#2946a50c 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid #cdd7f3;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.4fr 1fr;align-items:center;min-height:370px;padding:48px 0}
+.kicker{font:700 13px/1.5 var(--mono);letter-spacing:1.8px;color:var(--blue);display:flex;align-items:center;gap:10px}
+.kicker:before{content:"";width:26px;height:3px;background:currentColor}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(43px,5vw,72px);letter-spacing:-.04em;line-height:1.18;margin:19px 0;font-weight:900}
+h1 span{color:var(--blue);font-family:Arial,sans-serif;letter-spacing:-.045em}
+.hero p{color:#435274;max-width:525px;font-size:17px}
+.art{position:relative;width:87%;max-width:374px;justify-self:center;transform:rotate(3deg);margin:10px 0 22px}
+.terminal{border:2px solid var(--ink);border-radius:14px;background:white;overflow:hidden;box-shadow:9px 10px 0 #b7c8ff,10px 11px 0 1px var(--ink),19px 21px 0 var(--blue),20px 22px 0 1px var(--ink)}
+.bar{background:#e1e7ff;border-bottom:2px solid var(--ink);padding:10px 14px;font:700 13px var(--mono)}
+.bar:before{content:"● ● ●";margin-right:17px;color:var(--blue)}
+.art pre{padding:18px 24px;font:700 clamp(14px,1.28vw,18px)/1.7 var(--mono);margin:0}
+.art b{color:var(--blue)}
+.art em{color:#7986a8;font-style:normal}
+.sticker{position:absolute;right:-26px;bottom:-4px;background:var(--lime);font:900 30px var(--mono);border:2px solid;border-radius:10px;padding:11px 17px;transform:rotate(-11deg);box-shadow:3px 3px var(--ink)}
+section{margin:52px 0;scroll-margin-top:22px}
+h2{font-size:28px;letter-spacing:-.6px;line-height:1.4}
+h3{font-size:20px;line-height:1.5;margin:0 0 9px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 26px}
+.tabs button{border:1px solid #cdd3e1;background:white;text-align:left;padding:18px 20px;border-radius:12px;display:flex;gap:16px;align-items:center;font-weight:800;font-size:18px;line-height:1.4}
+.tabs button:hover{border-color:var(--blue)}
+.tabs button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 4px 0 #172f8c}
+.tabs b{font:700 15px var(--mono);background:#edf1ff;color:var(--blue);padding:9px;border-radius:7px}
+.tabs [aria-pressed=true] b{background:white}
+.tabs small{font:13px/1.7 var(--mono);display:block;opacity:.83;margin-top:4px}
+.study{display:grid;grid-template-columns:1fr 1.2fr;gap:32px;align-items:start}
+.notes{padding:6px 0}
+.notes p,.hint{color:#52607a}
+.notes p{margin-bottom:17px}
+.notes a{color:var(--blue);font-weight:700}
+.codebox{background:#152342;color:#f0f5ff;border-radius:13px;min-width:0;overflow:hidden}
+.codebox .row{padding:11px 18px;border-bottom:1px solid #ffffff26;font:14px var(--mono);flex-wrap:wrap;gap:10px}
+.codebox button,.codebox a{border:1px solid #7382a2;color:white;padding:6px 11px;border-radius:6px;font:14px sans-serif}
+.codebox button:hover,.codebox a:hover{background:#344971}
+.codebox pre{margin:0;padding:19px 22px;overflow:auto;max-height:530px;font:14px/1.8 var(--mono);tab-size:2}
+.codebox i{font-style:normal;color:#9eaed1}
+.codebox strong{color:#8bc9ff}
+.codebox mark{background:transparent;color:var(--lime)}
+.ln{display:inline-block;min-width:3em;color:#8594b3;user-select:none;font-size:12px}
+.sample{margin-top:28px;border:1px solid var(--line);background:white;border-radius:12px;overflow:hidden}
+.sample .row{padding:16px 20px;flex-wrap:wrap;gap:8px}
+.sample h3{margin:0;font-size:17px}
+.hint{font-size:14px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:15px}
+td,th{border-top:1px solid var(--line);padding:11px 18px}
+thead{background:#eef2fd;color:#33487c}
+.added{background:#ebf9d6}
+details{border-bottom:1px solid var(--line);padding:16px 2px}
+summary{cursor:pointer;font-weight:700}
+details p{margin:10px 0 0}
+select{padding:6px 10px;border:1px solid #bdc6dd;border-radius:7px;background:white;color:var(--ink)}
+#source .codebox{margin-top:18px}
+.actions{gap:8px}
+footer{padding:26px 0;border-top:1px solid var(--line);font-size:14px}
+@media(max-width:850px){
+.study{grid-template-columns:1fr;gap:16px}
+.tabs button{display:block;padding:14px;font-size:16px}
+.tabs b{display:inline-block;padding:4px 7px;margin-bottom:8px}
+.tabs small{font-size:11px}
+.hero .wrap{grid-template-columns:1.25fr 1fr;gap:12px}
+.art pre{font-size:12px;padding:16px 12px}
+.sticker{font-size:20px}
+}
+@media(max-width:680px){
+header .wrap{flex-wrap:wrap;padding:15px 0;gap:12px}
+nav{width:100%;justify-content:space-between;gap:4px;font-size:14px}
+.hero .wrap{display:block;min-height:0;padding:32px 0}
+.hero p{font-size:15px}
+.art{display:none}
+h1{font-size:42px}
+section{margin:32px 0}
+h2{font-size:23px}
+.tabs{gap:6px;margin:16px 0 21px}
+.tabs button{font-size:14px;padding:10px 5px;text-align:center}
+.tabs small{display:none}
+.tabs b{display:block;width:fit-content;margin:0 auto 6px;font-size:12px}
+.codebox pre{font-size:13px;padding:14px 10px}
+.codebox .row{font-size:12px;overflow-wrap:anywhere}
+td,th{padding:9px 12px}
+.row{gap:10px;flex-wrap:wrap}
+}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap"><a class="brand" href="#top"><b>&gt;_</b>莊玉成 SAP ABAP 學習筆記</a><nav><a href="#lessons">實作筆記</a><a href="#compare">版本比較</a><a href="#source">完整原始碼</a></nav></div></header>
+<div class="hero"><div class="wrap">
+<div><div class="kicker">SAP SD &nbsp; / &nbsp; SALES ORDER</div>
+<h1><span>SAP ABAP</span><br>銷售訂單學習筆記</h1>
+<p>一張銷售訂單，為什麼會查出好幾列？從第一支 ALV 報表開始，跟著三版程式學會查詢明細、調整中文介面，再串接客戶與物料主檔。</p></div>
+<div class="art" aria-hidden="true"><div class="terminal"><div class="bar">sales_order.abap</div><pre><em>* 銷售訂單與明細</em>
+<b>FROM</b> vbak <b>AS</b> a
+  <b>INNER JOIN</b> vbap <b>AS</b> b
+    <b>ON</b> a~vbeln = b~vbeln
+
+<b>ORDER BY</b> a~vbeln b~posnr.</pre></div><div class="sticker">&lt;/&gt;</div></div>
+</div></div>
+<main class="wrap">
+<section id="lessons"><h2>實作筆記</h2>
+<div class="tabs" aria-label="選擇程式版本">
+<button data-index="0" aria-pressed="true"><b>V1.0</b><span>訂單明細查詢<small>INNER JOIN · ALV</small></span></button>
+<button data-index="1" aria-pressed="false"><b>V2.0</b><span>中文報表設計<small>SELECTION-SCREEN</small></span></button>
+<button data-index="2" aria-pressed="false"><b>V3.0</b><span>主檔資料串接<small>LEFT OUTER JOIN</small></span></button>
+</div>
+<div class="study"><div id="notes" class="notes" aria-live="polite"></div>
+<div class="codebox"><div class="row"><span id="caption"></span><button data-copy="excerpt">複製片段</button></div><pre id="excerpt" tabindex="0"></pre></div></div>
+<div class="sample"><div class="row"><h3 id="sampleTitle"></h3><span class="hint">示範資料 · 節錄欄位</span></div><div class="scroll" tabindex="0"><table id="sample"></table></div></div>
+<details><summary id="question"></summary><p id="answer"></p></details>
+</section>
+<section id="compare"><h2>版本比較</h2>
+<div class="sample scroll" tabindex="0"><table><thead><tr><th>功能</th><th>V1.0</th><th>V2.0</th><th>V3.0</th></tr></thead>
+<tbody>
+<tr><th>查詢資料表</th><td>VBAK、VBAP</td><td>VBAK、VBAP</td><td>另接 KNA1、MAKT</td></tr>
+<tr><th>輸出欄位</th><td>9 欄</td><td>9 欄</td><td>11 欄</td></tr>
+<tr><th>欄位標題</th><td>SAP 預設</td><td>自訂繁體中文</td><td>新增客戶名稱、物料名稱</td></tr>
+<tr><th>報表標題</th><td>List of Sales Orders</td><td>顯示明細總筆數</td><td>顯示明細總筆數</td></tr>
+<tr><th>查無資料</th><td>英文提示後結束</td><td>中文提示後結束</td><td>中文提示後結束</td></tr>
+</tbody></table></div>
+<details><summary>三版有哪些共同的查詢條件？</summary><p>都能用訂單編號、文件日期、售達方、銷售文件類型、物料編號和銷售組織篩選。文件類型 AUART 預設為 OR，可在選擇畫面修改。查詢還固定要求 VBAK-VBTYP = 'C'，只取訂單類別。</p></details>
+<details><summary>怎麼在 SAP 裡驗證三版結果？</summary><p>在 SE38 依照各版 REPORT 宣告建立可執行程式。貼上完整原始碼，按 Ctrl + S 儲存、Ctrl + F2 檢查語法、Ctrl + F3 啟用，再按 F8。用相同訂單編號執行三次，對照項次、數量、中文標題及名稱欄位。</p></details>
+</section>
+<section id="source"><div class="row"><h2>完整原始碼</h2><select id="version" aria-label="原始碼版本"><option>V1.0 訂單明細查詢</option><option>V2.0 中文報表設計</option><option>V3.0 主檔資料串接</option></select></div>
+<div class="codebox"><div class="row"><span id="filename"></span><div class="actions"><button data-copy="full">複製全部</button><a id="download" download>下載 .abap</a></div></div><pre id="full" tabindex="0"></pre></div>
+</section></main>
+<footer><div class="wrap row"><span>莊玉成 SAP ABAP 學習筆記</span><a href="#top">回到頂端 ↑</a></div></footer>
+<script>
+const sources = ["REPORT zsd_sales_order_list508.\n\nTABLES: vbak, vbap.\n\n*--------------------------------------------------*\n* 1. Define data structure\n*--------------------------------------------------*\nTYPES: BEGIN OF ty_order,\n         bstnk   TYPE vbak-bstnk,\n         audat   TYPE vbak-audat,\n         auart   TYPE vbak-auart,\n         vbeln   TYPE vbak-vbeln,\n         posnr   TYPE vbap-posnr,\n         kunnr   TYPE vbak-kunnr,\n         matnr   TYPE vbap-matnr,\n         kwmeng  TYPE vbap-kwmeng,\n         vrkme   TYPE vbap-vrkme,\n       END OF ty_order.\n\n*--------------------------------------------------*\n* 2. Define internal table\n*--------------------------------------------------*\nDATA: gt_orders TYPE TABLE OF ty_order,\n      go_alv    TYPE REF TO cl_salv_table,\n      go_func   TYPE REF TO cl_salv_functions_list,\n      go_cols   TYPE REF TO cl_salv_columns_table,\n      gx_error  TYPE REF TO cx_salv_msg,\n      gv_error  TYPE string.\n\n*--------------------------------------------------*\n* 3. Selection screen\n*--------------------------------------------------*\nSELECT-OPTIONS:\n  s_vbeln FOR vbak-vbeln,\n  s_audat FOR vbak-audat,\n  s_kunnr FOR vbak-kunnr,\n  s_auart FOR vbak-auart DEFAULT 'OR',\n  s_matnr FOR vbap-matnr,\n  s_vkorg FOR vbak-vkorg.\n\n*--------------------------------------------------*\n* 4. Read sales order data\n*--------------------------------------------------*\nSTART-OF-SELECTION.\n\n  SELECT a~bstnk\n         a~audat\n         a~auart\n         a~vbeln\n         b~posnr\n         a~kunnr\n         b~matnr\n         b~kwmeng\n         b~vrkme\n\n    INTO TABLE gt_orders\n\n    FROM vbak AS a\n\n    INNER JOIN vbap AS b\n      ON a~vbeln = b~vbeln\n\n    WHERE a~vbeln IN s_vbeln\n      AND a~audat IN s_audat\n      AND a~kunnr IN s_kunnr\n      AND a~auart IN s_auart\n      AND b~matnr IN s_matnr\n      AND a~vkorg IN s_vkorg\n      AND a~vbtyp = 'C'\n\n    ORDER BY a~vbeln b~posnr.\n\n*--------------------------------------------------*\n* 5. Check data\n*--------------------------------------------------*\n  IF gt_orders IS INITIAL.\n    MESSAGE 'No sales orders found.' TYPE 'I'.\n    RETURN.\n  ENDIF.\n\n*--------------------------------------------------*\n* 6. Display ALV report\n*--------------------------------------------------*\n  TRY.\n\n      cl_salv_table=>factory(\n        IMPORTING\n          r_salv_table = go_alv\n        CHANGING\n          t_table      = gt_orders ).\n\n      go_func = go_alv->get_functions( ).\n      go_func->set_all( abap_true ).\n\n      go_cols = go_alv->get_columns( ).\n      go_cols->set_optimize( abap_true ).\n\n      go_alv->get_display_settings(\n        )->set_list_header(\n          'List of Sales Orders' ).\n\n      go_alv->get_display_settings(\n        )->set_striped_pattern( abap_true ).\n\n      go_alv->display( ).\n\n    CATCH cx_salv_msg INTO gx_error.\n\n      gv_error = gx_error->get_text( ).\n      MESSAGE gv_error TYPE 'I'.\n\n  ENDTRY.","REPORT zsd_sales_order_list508_02.\n\nTABLES: vbak, vbap.\n\n*--------------------------------------------------*\n* 1. 定義資料結構\n*--------------------------------------------------*\nTYPES: BEGIN OF ty_order,\n         bstnk  TYPE vbak-bstnk,\n         audat  TYPE vbak-audat,\n         auart  TYPE vbak-auart,\n         vbeln  TYPE vbak-vbeln,\n         posnr  TYPE vbap-posnr,\n         kunnr  TYPE vbak-kunnr,\n         matnr  TYPE vbap-matnr,\n         kwmeng TYPE vbap-kwmeng,\n         vrkme  TYPE vbap-vrkme,\n       END OF ty_order.\n\n*--------------------------------------------------*\n* 2. 宣告變數\n*--------------------------------------------------*\nDATA: gt_orders TYPE TABLE OF ty_order,\n      go_alv    TYPE REF TO cl_salv_table,\n      go_func   TYPE REF TO cl_salv_functions_list,\n      go_cols   TYPE REF TO cl_salv_columns_table,\n      go_col    TYPE REF TO cl_salv_column,\n      go_disp   TYPE REF TO cl_salv_display_settings,\n      gx_error  TYPE REF TO cx_salv_msg,\n      gv_error  TYPE string,\n      gv_count  TYPE i,\n      gv_num    TYPE c LENGTH 12,\n      gv_header TYPE lvc_title.\n\n*--------------------------------------------------*\n* 3. 查詢條件視窗\n*--------------------------------------------------*\nSELECTION-SCREEN BEGIN OF BLOCK b1\n  WITH FRAME TITLE gv_title.\n\nSELECTION-SCREEN BEGIN OF LINE.\nSELECTION-SCREEN COMMENT 1(28) lbl1 FOR FIELD s_vbeln.\nSELECTION-SCREEN POSITION 33.\nSELECT-OPTIONS s_vbeln FOR vbak-vbeln.\nSELECTION-SCREEN END OF LINE.\n\nSELECTION-SCREEN BEGIN OF LINE.\nSELECTION-SCREEN COMMENT 1(28) lbl2 FOR FIELD s_audat.\nSELECTION-SCREEN POSITION 33.\nSELECT-OPTIONS s_audat FOR vbak-audat.\nSELECTION-SCREEN END OF LINE.\n\nSELECTION-SCREEN BEGIN OF LINE.\nSELECTION-SCREEN COMMENT 1(28) lbl3 FOR FIELD s_kunnr.\nSELECTION-SCREEN POSITION 33.\nSELECT-OPTIONS s_kunnr FOR vbak-kunnr.\nSELECTION-SCREEN END OF LINE.\n\nSELECTION-SCREEN BEGIN OF LINE.\nSELECTION-SCREEN COMMENT 1(28) lbl4 FOR FIELD s_auart.\nSELECTION-SCREEN POSITION 33.\nSELECT-OPTIONS s_auart FOR vbak-auart DEFAULT 'OR'.\nSELECTION-SCREEN END OF LINE.\n\nSELECTION-SCREEN BEGIN OF LINE.\nSELECTION-SCREEN COMMENT 1(28) lbl5 FOR FIELD s_matnr.\nSELECTION-SCREEN POSITION 33.\nSELECT-OPTIONS s_matnr FOR vbap-matnr.\nSELECTION-SCREEN END OF LINE.\n\nSELECTION-SCREEN BEGIN OF LINE.\nSELECTION-SCREEN COMMENT 1(28) lbl6 FOR FIELD s_vkorg.\nSELECTION-SCREEN POSITION 33.\nSELECT-OPTIONS s_vkorg FOR vbak-vkorg.\nSELECTION-SCREEN END OF LINE.\n\nSELECTION-SCREEN END OF BLOCK b1.\n\n*--------------------------------------------------*\n* 4. 設定查詢條件中文名稱\n*--------------------------------------------------*\nINITIALIZATION.\n\n  gv_title = '銷售訂單查詢條件'.\n\n  lbl1 = '銷售訂單編號'.\n  lbl2 = '文件日期'.\n  lbl3 = '售達方（客戶）'.\n  lbl4 = '銷售文件類型'.\n  lbl5 = '物料編號'.\n  lbl6 = '銷售組織'.\n\n*--------------------------------------------------*\n* 5. 查詢銷售訂單資料\n*--------------------------------------------------*\nSTART-OF-SELECTION.\n\n  SELECT a~bstnk\n         a~audat\n         a~auart\n         a~vbeln\n         b~posnr\n         a~kunnr\n         b~matnr\n         b~kwmeng\n         b~vrkme\n\n    INTO TABLE gt_orders\n\n    FROM vbak AS a\n\n    INNER JOIN vbap AS b\n      ON a~vbeln = b~vbeln\n\n    WHERE a~vbeln IN s_vbeln\n      AND a~audat IN s_audat\n      AND a~kunnr IN s_kunnr\n      AND a~auart IN s_auart\n      AND b~matnr IN s_matnr\n      AND a~vkorg IN s_vkorg\n      AND a~vbtyp = 'C'\n\n    ORDER BY a~vbeln b~posnr.\n\n*--------------------------------------------------*\n* 6. 檢查查詢結果\n*--------------------------------------------------*\n  IF gt_orders IS INITIAL.\n    MESSAGE '查無符合條件的銷售訂單。' TYPE 'I'.\n    RETURN.\n  ENDIF.\n\n*--------------------------------------------------*\n* 7. 計算資料筆數及設定報表抬頭\n*--------------------------------------------------*\n  DESCRIBE TABLE gt_orders LINES gv_count.\n\n  WRITE gv_count TO gv_num.\n  CONDENSE gv_num.\n\n  CONCATENATE\n    '銷售訂單清單（共'\n    gv_num\n    '筆明細）'\n    INTO gv_header\n    SEPARATED BY space.\n\n*--------------------------------------------------*\n* 8. 建立 ALV 報表\n*--------------------------------------------------*\n  TRY.\n\n      cl_salv_table=>factory(\n        IMPORTING\n          r_salv_table = go_alv\n        CHANGING\n          t_table      = gt_orders ).\n\n*     啟用 ALV 功能\n      go_func = go_alv->get_functions( ).\n      go_func->set_all( abap_true ).\n\n*     取得 ALV 欄位\n      go_cols = go_alv->get_columns( ).\n      go_cols->set_optimize( abap_true ).\n\n*     設定中文報表抬頭\n      go_disp = go_alv->get_display_settings( ).\n      go_disp->set_list_header( gv_header ).\n      go_disp->set_striped_pattern( abap_true ).\n\n*--------------------------------------------------*\n* 9. 設定 ALV 中文欄位名稱\n*--------------------------------------------------*\n      PERFORM set_column USING\n        'BSTNK' '客戶參考' '客戶參考編號' '客戶參考編號'.\n\n      PERFORM set_column USING\n        'AUDAT' '文件日期' '文件日期' '文件日期'.\n\n      PERFORM set_column USING\n        'AUART' '文件類型' '銷售文件類型' '銷售文件類型'.\n\n      PERFORM set_column USING\n        'VBELN' '訂單編號' '銷售訂單編號' '銷售訂單編號'.\n\n      PERFORM set_column USING\n        'POSNR' '項目編號' '項目編號' '項目編號'.\n\n      PERFORM set_column USING\n        'KUNNR' '售達方' '售達方（客戶）' '售達方（客戶）'.\n\n      PERFORM set_column USING\n        'MATNR' '物料編號' '物料編號' '物料編號'.\n\n      PERFORM set_column USING\n        'KWMENG' '訂購數量' '訂購數量' '訂購數量'.\n\n      PERFORM set_column USING\n        'VRKME' '銷售單位' '銷售單位' '銷售單位'.\n\n*--------------------------------------------------*\n* 10. 顯示 ALV 報表\n*--------------------------------------------------*\n      go_alv->display( ).\n\n    CATCH cx_salv_msg INTO gx_error.\n\n      gv_error = gx_error->get_text( ).\n      MESSAGE gv_error TYPE 'I'.\n\n  ENDTRY.\n\n*--------------------------------------------------*\n* 11. ALV 欄位中文化副程式\n*--------------------------------------------------*\nFORM set_column USING\n      VALUE(p_field) TYPE lvc_fname\n      VALUE(p_short) TYPE scrtext_s\n      VALUE(p_medium) TYPE scrtext_m\n      VALUE(p_long) TYPE scrtext_l.\n\n  TRY.\n\n      go_col = go_cols->get_column( p_field ).\n\n      go_col->set_short_text( p_short ).\n      go_col->set_medium_text( p_medium ).\n      go_col->set_long_text( p_long ).\n\n    CATCH cx_salv_not_found.\n      MESSAGE '找不到指定的報表欄位。' TYPE 'I'.\n\n  ENDTRY.\n\nENDFORM.","REPORT zsd_sales_order_list508_03.\n\nTABLES: vbak, vbap.\n\n*--------------------------------------------------*\n* 1. 定義資料結構\n*--------------------------------------------------*\nTYPES: BEGIN OF ty_order,\n         bstnk  TYPE vbak-bstnk,\n         audat  TYPE vbak-audat,\n         auart  TYPE vbak-auart,\n         vbeln  TYPE vbak-vbeln,\n         posnr  TYPE vbap-posnr,\n         kunnr  TYPE vbak-kunnr,\n         name1  TYPE kna1-name1,\n         matnr  TYPE vbap-matnr,\n         maktx  TYPE makt-maktx,\n         kwmeng TYPE vbap-kwmeng,\n         vrkme  TYPE vbap-vrkme,\n       END OF ty_order.\n\n*--------------------------------------------------*\n* 2. 宣告變數\n*--------------------------------------------------*\nDATA: gt_orders TYPE TABLE OF ty_order,\n      go_alv    TYPE REF TO cl_salv_table,\n      go_func   TYPE REF TO cl_salv_functions_list,\n      go_cols   TYPE REF TO cl_salv_columns_table,\n      go_col    TYPE REF TO cl_salv_column,\n      go_disp   TYPE REF TO cl_salv_display_settings,\n      gx_error  TYPE REF TO cx_salv_msg,\n      gv_error  TYPE string,\n      gv_count  TYPE i,\n      gv_num    TYPE c LENGTH 12,\n      gv_header TYPE lvc_title.\n\n*--------------------------------------------------*\n* 3. 查詢條件視窗\n*--------------------------------------------------*\nSELECTION-SCREEN BEGIN OF BLOCK b1\n  WITH FRAME TITLE gv_title.\n\nSELECTION-SCREEN BEGIN OF LINE.\nSELECTION-SCREEN COMMENT 1(28) lbl1 FOR FIELD s_vbeln.\nSELECTION-SCREEN POSITION 33.\nSELECT-OPTIONS s_vbeln FOR vbak-vbeln.\nSELECTION-SCREEN END OF LINE.\n\nSELECTION-SCREEN BEGIN OF LINE.\nSELECTION-SCREEN COMMENT 1(28) lbl2 FOR FIELD s_audat.\nSELECTION-SCREEN POSITION 33.\nSELECT-OPTIONS s_audat FOR vbak-audat.\nSELECTION-SCREEN END OF LINE.\n\nSELECTION-SCREEN BEGIN OF LINE.\nSELECTION-SCREEN COMMENT 1(28) lbl3 FOR FIELD s_kunnr.\nSELECTION-SCREEN POSITION 33.\nSELECT-OPTIONS s_kunnr FOR vbak-kunnr.\nSELECTION-SCREEN END OF LINE.\n\nSELECTION-SCREEN BEGIN OF LINE.\nSELECTION-SCREEN COMMENT 1(28) lbl4 FOR FIELD s_auart.\nSELECTION-SCREEN POSITION 33.\nSELECT-OPTIONS s_auart FOR vbak-auart DEFAULT 'OR'.\nSELECTION-SCREEN END OF LINE.\n\nSELECTION-SCREEN BEGIN OF LINE.\nSELECTION-SCREEN COMMENT 1(28) lbl5 FOR FIELD s_matnr.\nSELECTION-SCREEN POSITION 33.\nSELECT-OPTIONS s_matnr FOR vbap-matnr.\nSELECTION-SCREEN END OF LINE.\n\nSELECTION-SCREEN BEGIN OF LINE.\nSELECTION-SCREEN COMMENT 1(28) lbl6 FOR FIELD s_vkorg.\nSELECTION-SCREEN POSITION 33.\nSELECT-OPTIONS s_vkorg FOR vbak-vkorg.\nSELECTION-SCREEN END OF LINE.\n\nSELECTION-SCREEN END OF BLOCK b1.\n\n*--------------------------------------------------*\n* 4. 設定查詢條件中文名稱\n*--------------------------------------------------*\nINITIALIZATION.\n\n  gv_title = '銷售訂單查詢條件'.\n\n  lbl1 = '銷售訂單編號'.\n  lbl2 = '文件日期'.\n  lbl3 = '售達方（客戶）'.\n  lbl4 = '銷售文件類型'.\n  lbl5 = '物料編號'.\n  lbl6 = '銷售組織'.\n\n*--------------------------------------------------*\n* 5. 查詢銷售訂單及主檔資料\n*--------------------------------------------------*\nSTART-OF-SELECTION.\n\n  SELECT a~bstnk\n         a~audat\n         a~auart\n         a~vbeln\n         b~posnr\n         a~kunnr\n         c~name1\n         b~matnr\n         d~maktx\n         b~kwmeng\n         b~vrkme\n\n    INTO TABLE gt_orders\n\n    FROM vbak AS a\n\n    INNER JOIN vbap AS b\n      ON a~vbeln = b~vbeln\n\n    LEFT OUTER JOIN kna1 AS c\n      ON a~kunnr = c~kunnr\n\n    LEFT OUTER JOIN makt AS d\n      ON b~matnr = d~matnr\n      AND d~spras = sy-langu\n\n    WHERE a~vbeln IN s_vbeln\n      AND a~audat IN s_audat\n      AND a~kunnr IN s_kunnr\n      AND a~auart IN s_auart\n      AND b~matnr IN s_matnr\n      AND a~vkorg IN s_vkorg\n      AND a~vbtyp = 'C'\n\n    ORDER BY a~vbeln b~posnr.\n\n*--------------------------------------------------*\n* 6. 檢查查詢結果\n*--------------------------------------------------*\n  IF gt_orders IS INITIAL.\n    MESSAGE '查無符合條件的銷售訂單。' TYPE 'I'.\n    RETURN.\n  ENDIF.\n\n*--------------------------------------------------*\n* 7. 計算資料筆數及設定報表抬頭\n*--------------------------------------------------*\n  DESCRIBE TABLE gt_orders LINES gv_count.\n\n  WRITE gv_count TO gv_num.\n  CONDENSE gv_num.\n\n  CONCATENATE\n    '銷售訂單清單（共'\n    gv_num\n    '筆明細）'\n    INTO gv_header\n    SEPARATED BY space.\n\n*--------------------------------------------------*\n* 8. 建立 ALV 報表\n*--------------------------------------------------*\n  TRY.\n\n      cl_salv_table=>factory(\n        IMPORTING\n          r_salv_table = go_alv\n        CHANGING\n          t_table      = gt_orders ).\n\n*     啟用 ALV 功能\n      go_func = go_alv->get_functions( ).\n      go_func->set_all( abap_true ).\n\n*     取得 ALV 欄位\n      go_cols = go_alv->get_columns( ).\n      go_cols->set_optimize( abap_true ).\n\n*     設定中文報表抬頭\n      go_disp = go_alv->get_display_settings( ).\n      go_disp->set_list_header( gv_header ).\n      go_disp->set_striped_pattern( abap_true ).\n\n*--------------------------------------------------*\n* 9. 設定 ALV 中文欄位名稱\n*--------------------------------------------------*\n      PERFORM set_column USING\n        'BSTNK' '客戶參考' '客戶參考編號' '客戶參考編號'.\n\n      PERFORM set_column USING\n        'AUDAT' '文件日期' '文件日期' '文件日期'.\n\n      PERFORM set_column USING\n        'AUART' '文件類型' '銷售文件類型' '銷售文件類型'.\n\n      PERFORM set_column USING\n        'VBELN' '訂單編號' '銷售訂單編號' '銷售訂單編號'.\n\n      PERFORM set_column USING\n        'POSNR' '項目編號' '項目編號' '項目編號'.\n\n      PERFORM set_column USING\n        'KUNNR' '客戶編號' '客戶編號' '售達方（客戶編號）'.\n\n*     V3.0 新增客戶名稱\n      PERFORM set_column USING\n        'NAME1' '客戶名稱' '客戶名稱' '客戶名稱'.\n\n      PERFORM set_column USING\n        'MATNR' '物料編號' '物料編號' '物料編號'.\n\n*     V3.0 新增物料名稱\n      PERFORM set_column USING\n        'MAKTX' '物料名稱' '物料名稱' '物料名稱'.\n\n      PERFORM set_column USING\n        'KWMENG' '訂購數量' '訂購數量' '訂購數量'.\n\n      PERFORM set_column USING\n        'VRKME' '銷售單位' '銷售單位' '銷售單位'.\n\n*--------------------------------------------------*\n* 10. 顯示 ALV 報表\n*--------------------------------------------------*\n      go_alv->display( ).\n\n    CATCH cx_salv_msg INTO gx_error.\n\n      gv_error = gx_error->get_text( ).\n      MESSAGE gv_error TYPE 'I'.\n\n  ENDTRY.\n\n*--------------------------------------------------*\n* 11. ALV 欄位中文化副程式\n*--------------------------------------------------*\nFORM set_column USING\n      VALUE(p_field) TYPE lvc_fname\n      VALUE(p_short) TYPE scrtext_s\n      VALUE(p_medium) TYPE scrtext_m\n      VALUE(p_long) TYPE scrtext_l.\n\n  TRY.\n\n      go_col = go_cols->get_column( p_field ).\n\n      go_col->set_short_text( p_short ).\n      go_col->set_medium_text( p_medium ).\n      go_col->set_long_text( p_long ).\n\n    CATCH cx_salv_not_found.\n      MESSAGE '找不到指定的報表欄位。' TYPE 'I'.\n\n  ENDTRY.\n\nENDFORM."];
+const lessons = [
+ {
+  title:'一張訂單，為什麼有兩列？',
+  body:'VBAK 存放訂單表頭，VBAP 存放每個項次。用共同的訂單編號 VBELN 做 INNER JOIN，表頭就會配對到每一筆明細。下方的訂單 500001 有兩個項次，所以客戶編號會出現兩次。',
+  next:'從內表到 ALV',
+  detail:'SELECT 把結果放進內表 gt_orders，先依訂單編號再依項次 POSNR 排序。cl_salv_table=>factory 接收這張內表，最後呼叫 display 顯示清單。',
+  start:'FROM vbak AS a',end:'WHERE a~vbeln',caption:'VBAK × VBAP',
+  question:'練習｜如果訂單只有表頭，沒有任何項次呢？',
+  answer:'INNER JOIN 只保留兩邊都配對成功的資料，所以這張訂單不會出現在清單中。若整個查詢結果為空，程式會顯示訊息並執行 RETURN。'
+ },
+ {
+  title:'報表上的「共 3 筆」代表什麼？',
+  body:'DESCRIBE TABLE 計算 gt_orders 的列數。範例裡有兩張訂單、三筆明細，所以標題顯示「共 3 筆明細」。WRITE 把數字轉成文字，CONDENSE 整理空白，再用 CONCATENATE 組成標題。',
+  next:'查詢畫面和結果欄名分開設定',
+  detail:'選擇畫面用 SELECTION-SCREEN COMMENT 放置標籤，在 INITIALIZATION 填入中文。結果畫面則以 PERFORM set_column 設定短、中、長三種欄名，配合不同欄寬。',
+  start:'DESCRIBE TABLE',end:'SEPARATED BY space.',caption:'明細筆數與動態標題',
+  question:'練習｜如何把「售達方」改成「客戶編號」？',
+  answer:'在 PERFORM set_column USING 中找到 KUNNR，調整後面三個文字參數。若也想改查詢畫面的標籤，還要修改 INITIALIZATION 裡的 lbl3。'
+ },
+ {
+  title:'從編號找到客戶和物料名稱',
+  body:'用 VBAK-KUNNR 連接 KNA1-KUNNR，取出 NAME1。再用 VBAP-MATNR 連接 MAKT-MATNR，取出物料說明 MAKTX。兩處都用 LEFT OUTER JOIN，因此名稱缺漏時，原本的訂單明細仍會保留。',
+  next:'為什麼語言條件放在 ON？',
+  detail:'一個物料可能有多筆翻譯。用 d~spras = sy-langu 限定登入語言，能避免多種語言重複列出同一項次。範例第三列缺少對應翻譯，所以物料名稱留空。',
+  start:'LEFT OUTER JOIN kna1',end:'AND d~spras = sy-langu',caption:'KNA1 × MAKT',
+  question:'練習｜把語言條件移到 WHERE 會怎樣？',
+  answer:'缺少登入語言說明的項次無法通過 WHERE 的語言條件，範例第三列就會消失。將語言條件放在 ON，才能保留該筆明細。'
+ }
+];
+const $ = id => document.getElementById(id);
+const sampleRows = [
+ ['500001','000010','100020','青禾商行','BK-01','城市單車','2 EA'],
+ ['500001','000020','100020','青禾商行','HL-02','安全帽','4 EA'],
+ ['500002','000010','100035','遠山車業','LT-03','','1 EA']
+];
+const escapeHTML = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function highlight(line) {
+ const escaped = escapeHTML(line);
+ if(line.startsWith('*')) return '<i>'+escaped+'</i>';
+ return escaped.replace(/'[^']*'|\b[A-Z][A-Z_-]+\b/g, word =>
+   word.startsWith("'") ? '<mark>'+word+'</mark>' : '<strong>'+word+'</strong>');
+}
+function renderCode(id, code, firstLine) {
+ $(id).innerHTML = code.split('\n').map((line,i) =>
+   '<span class="ln" aria-hidden="true">'+(i+firstLine)+'</span>'+highlight(line)
+ ).join('\n');
+ $(id).scrollTop = 0;
+ $(id).scrollLeft = 0;
+}
+function renderSample(index) {
+ const titles = index === 0 ? ['Sales Order','Item','Customer','','Material','','Quantity'] :
+ ['訂單編號','項次',index===1?'售達方':'客戶編號','客戶名稱','物料編號','物料名稱','訂單數量'];
+ const columns = index===2 ? [0,1,2,3,4,5,6] : [0,1,2,4,6];
+ function row(values, tag) {
+   return '<tr>'+columns.map(i=>{
+     const style = i===3 || i===5 ? ' class="added"' : '';
+     return '<'+tag+style+'>'+values[i]+'</'+tag+'>';
+   }).join('')+'</tr>';
+ }
+ $('sampleTitle').textContent = index===0 ? 'List of Sales Orders' : '銷售訂單清單（共 3 筆明細）';
+ $('sample').innerHTML = '<thead>'+row(titles,'th')+'</thead><tbody>'+sampleRows.map(r=>row(r,'td')).join('')+'</tbody>';
+}
+const tabs = document.querySelectorAll('[data-index]');
+let excerpt, full, fileUrl;
+function showVersion(index) {
+ const lesson = lessons[index];
+ tabs.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+ $('version').selectedIndex = index;
+ $('notes').innerHTML = '<h3>'+lesson.title+'</h3><p>'+lesson.body+'</p><h3>'+lesson.next+'</h3><p>'+lesson.detail+'</p><a href="#source">閱讀這一版的完整原始碼 ↓</a>';
+ $('question').parentElement.open = false;
+ $('question').textContent = lesson.question;
+ $('answer').textContent = lesson.answer;
+ full = sources[index];
+ const lines = full.split('\n');
+ const start = lines.findIndex(line=>line.includes(lesson.start));
+ const end = lines.findIndex(line=>line.includes(lesson.end));
+ const snippet = lines.slice(start,index===0 ? end-1 : end+1);
+ const indent = Math.min(...snippet.filter(line=>line.trim()).map(line=>line.search(/\S/)));
+ excerpt = snippet.map(line=>line.slice(indent)).join('\n').trimEnd();
+ $('caption').textContent = lesson.caption+' · L'+(start+1);
+ renderCode('excerpt',excerpt,start+1);
+ renderCode('full',full,1);
+ renderSample(index);
+ const filename = full.match(/REPORT\s+(\w+)/i)[1].toUpperCase()+'.abap';
+ $('filename').textContent = filename;
+ if(fileUrl) URL.revokeObjectURL(fileUrl);
+ fileUrl = URL.createObjectURL(new Blob([full],{type:'text/plain;charset=utf-8'}));
+ $('download').href = fileUrl;
+ $('download').download = filename;
+}
+tabs.forEach((button,i)=>button.onclick=()=>showVersion(i));
+$('version').onchange = event=>showVersion(event.target.selectedIndex);
+document.querySelectorAll('[data-copy]').forEach(button=>{
+ const label = button.textContent;
+ let timer;
+ button.onclick = async ()=>{
+   const value = button.dataset.copy==='full' ? full : excerpt;
+   let ok = false;
+   try {
+     await navigator.clipboard.writeText(value);
+     ok = true;
+   } catch {
+     const input = document.createElement('textarea');
+     input.value = value;
+     input.style.position = 'fixed';
+     input.style.top = '0';
+     document.body.append(input);
+     input.select();
+     try { ok = document.execCommand('copy'); } catch {}
+     input.remove();
+     button.focus();
+   }
+   button.textContent = ok ? '已複製 ✓' : '複製失敗，請手動選取';
+   clearTimeout(timer);
+   timer = setTimeout(()=>button.textContent=label,2000);
+ };
+});
+showVersion(0);
+</script>
+</body></html>
